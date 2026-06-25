@@ -153,30 +153,53 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
   function eurShort(n){ return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(isFinite(n)?n:0); }
   function monthLabel(d){ return new Intl.DateTimeFormat("es-ES",{month:"short",year:"numeric"}).format(d).replace(".",""); }
   function parseAmount(s){ if(typeof s==="number") return s; var n=parseFloat(String(s).replace(/\s/g,"").replace(",",".")); return isFinite(n)?n:0; }
-  function addMonths(date,n){ var d=new Date(date); d.setMonth(d.getMonth()+n); return d; }
+  function startOfDay(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function addMonths(d,n){ var day=d.getDate(),m=d.getMonth()+n,y=d.getFullYear()+Math.floor(m/12),mm=((m%12)+12)%12,last=new Date(y,mm+1,0).getDate(); return new Date(y,mm,Math.min(day,last)); }
+  function toISO(d){ var m=d.getMonth()+1,da=d.getDate(); return d.getFullYear()+"-"+(m<10?"0"+m:m)+"-"+(da<10?"0"+da:da); }
+  function parseISO(s){ if(s instanceof Date) return startOfDay(s); var p=String(s).split("-"); return new Date(+p[0],(+p[1]||1)-1,(+p[2]||1)); }
+  function fmtDay(d){ return new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric"}).format(d).replace(".",""); }
+  function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
     return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":c==='"'?"&quot;":"&#39;"; }); }
 
-  var DEMO = {
-    income:[{id:uid(),label:"Nómina",amount:1800}],
-    subs:[
-      {id:uid(),name:"Netflix",amount:13.99,freq:"mensual",day:4},
-      {id:uid(),name:"Spotify",amount:11.99,freq:"mensual",day:15},
-      {id:uid(),name:"Gimnasio",amount:34.99,freq:"mensual",day:1},
-      {id:uid(),name:"iCloud+",amount:2.99,freq:"mensual",day:20},
-      {id:uid(),name:"Amazon Prime",amount:49.90,freq:"anual",day:0}
-    ],
-    plazos:[
-      {id:uid(),name:"iPhone 16",cuota:45,total:24,pagadas:8},
-      {id:uid(),name:"Sofá",cuota:38.5,total:12,pagadas:9},
-      {id:uid(),name:"PC / Gráfica",cuota:60,total:18,pagadas:3}
-    ],
-    seeded:true
-  };
+  function makeDemo(){
+    var now=new Date();
+    return {
+      income:[{id:uid(),label:"Nómina",amount:1800}],
+      subs:[
+        {id:uid(),name:"Netflix",amount:13.99,freq:"mensual",day:4},
+        {id:uid(),name:"Spotify",amount:11.99,freq:"mensual",day:15},
+        {id:uid(),name:"Gimnasio",amount:34.99,freq:"mensual",day:1},
+        {id:uid(),name:"iCloud+",amount:2.99,freq:"mensual",day:20},
+        {id:uid(),name:"Amazon Prime",amount:49.90,freq:"anual",day:0}
+      ],
+      plazos:[
+        {id:uid(),name:"iPhone 16",cuota:45,total:24,inicio:toISO(addMonths(now,-8))},
+        {id:uid(),name:"Sofá",cuota:38.5,total:12,inicio:toISO(addMonths(now,-9))},
+        {id:uid(),name:"PC / Gráfica",cuota:60,total:18,inicio:toISO(addMonths(now,-3))}
+      ],
+      seeded:true
+    };
+  }
+
+  // Migra plazos del modelo antiguo (pagadas fijas) al nuevo (fecha de inicio)
+  function migrate(d){
+    if(d && d.plazos){
+      var now=new Date();
+      d.plazos.forEach(function(p){
+        if(!p.inicio){
+          var pag=p.pagadas||0;
+          p.inicio = pag>0 ? toISO(addMonths(now, -(pag-1))) : toISO(addMonths(now,1));
+          delete p.pagadas;
+        }
+      });
+    }
+    return d;
+  }
 
   function load(){
-    try{ var raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
-    return JSON.parse(JSON.stringify(DEMO));
+    try{ var raw=localStorage.getItem(KEY); if(raw) return migrate(JSON.parse(raw)); }catch(e){}
+    return makeDemo();
   }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
@@ -195,7 +218,8 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
       trash:'<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
       repeat:'<path d="M4 9l3-3 3 3M7 6v7a3 3 0 0 0 3 3h7M20 15l-3 3-3-3M17 18v-7a3 3 0 0 0-3-3H7"/>',
       card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
-      wallet:'<path d="M3 7h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h3M3 7l13-3v3"/>'
+      wallet:'<path d="M3 7h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h3M3 7l13-3v3"/>',
+      clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
     };
     return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||'')+'</svg>';
   }
@@ -206,18 +230,28 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
   function calc(){
     var ingresos = data.income.reduce(function(s,i){return s+(i.amount||0);},0);
     var subsMes = data.subs.reduce(function(s,x){return s+(x.amount||0)*((FREQ[x.freq]||FREQ.mensual).factor);},0);
+    var hoy = startOfDay(new Date());
     var plazos = data.plazos.map(function(p){
-      var rem = Math.max(0,(p.total||0)-(p.pagadas||0));
-      var end = rem>0 ? addMonths(new Date(), rem-1) : null;
-      var o = {}; for(var k in p) o[k]=p[k];
-      o.rem=rem; o.restante=rem*(p.cuota||0); o.end=end; return o;
+      var o={}; for(var k in p) o[k]=p[k];
+      var ini = parseISO(p.inicio);
+      var total = p.total||0;
+      var pagadas=0;
+      for(var j=0;j<total;j++){ if(addMonths(ini,j)<=hoy) pagadas++; else break; }
+      var rem = Math.max(0, total-pagadas);
+      var fin = total>0 ? addMonths(ini, total-1) : hoy;
+      var futuro = ini>hoy;            // aún no ha empezado (pospuesto)
+      var done = rem<=0 && !futuro;
+      o.inicioDate=ini; o.pagadas=pagadas; o.rem=rem; o.restante=rem*(p.cuota||0);
+      o.end=fin; o.futuro=futuro; o.done=done; o.enCurso=!futuro&&!done;
+      o.diasFin=daysBetween(hoy,fin); o.diasIni=daysBetween(hoy,ini);
+      return o;
     });
-    var plazosMes = plazos.filter(function(p){return p.rem>0;}).reduce(function(s,p){return s+(p.cuota||0);},0);
+    var plazosMes = plazos.filter(function(p){return p.enCurso;}).reduce(function(s,p){return s+(p.cuota||0);},0);
     var comprometido = subsMes+plazosMes;
     var libre = ingresos-comprometido;
     var pct = ingresos>0 ? comprometido/ingresos : 0;
     var over = comprometido>ingresos;
-    var respiros = plazos.filter(function(p){return p.rem>0;}).sort(function(a,b){return a.rem-b.rem;}).slice(0,2);
+    var respiros = plazos.filter(function(p){return p.enCurso;}).sort(function(a,b){return a.end-b.end;}).slice(0,2);
     var deudaTotal = plazos.filter(function(p){return p.rem>0;}).reduce(function(s,p){return s+p.restante;},0);
     return {ingresos:ingresos,subsMes:subsMes,plazosMes:plazosMes,comprometido:comprometido,libre:libre,pct:pct,over:over,respiros:respiros,deudaTotal:deudaTotal,plazos:plazos};
   }
@@ -256,7 +290,7 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
     if(c.respiros.length){
       h += '<section class="respiro"><div class="respiro-head">'+sparkle(15)+' Próximo respiro</div>';
       c.respiros.forEach(function(p){
-        h += '<div class="respiro-row"><span>En <b>'+monthLabel(p.end)+'</b> terminas <b>'+esc(p.name)+'</b></span>'
+        h += '<div class="respiro-row"><span>En <b>'+monthLabel(p.end)+'</b> terminas <b>'+esc(p.name)+'</b> <span style="color:var(--muted);font-weight:400">('+p.diasFin+' días)</span></span>'
           + '<span class="respiro-gain">+'+eurShort(p.cuota)+'/mes</span></div>';
       });
       h += '<div class="respiro-foot">Deuda pendiente en plazos: <b>'+eur(c.deudaTotal)+'</b></div></section>';
@@ -320,17 +354,26 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
   function renderPlazos(c){
     var h = listHead("Pagos a plazos");
     if(!data.plazos.length) return h + emptyBox("Sin financiaciones. Añade el móvil, muebles, electrónica…");
-    var list = c.plazos.slice().sort(function(a,b){ return (b.rem>0)-(a.rem>0) || a.rem-b.rem; });
+    var list = c.plazos.slice().sort(function(a,b){
+      var rank=function(p){return p.done?2:(p.futuro?1:0);};
+      return rank(a)-rank(b) || a.end-b.end;
+    });
     list.forEach(function(p){
       var pct = p.total ? Math.min(1,(p.pagadas||0)/p.total) : 0;
-      var done = p.rem<=0;
+      var color = p.done?"var(--income)":(p.futuro?"var(--faint)":"var(--debt)");
+      var pill = p.done?'<span class="pill">Pagado</span>'
+               :(p.futuro?'<span class="pill" style="background:#EEE6D4;color:#8a6a2a">Pendiente</span>':'');
+      var sub;
+      if(p.futuro){ sub='Empieza el '+fmtDay(p.inicioDate)+' · en '+p.diasIni+' días'; }
+      else if(p.done){ sub=p.total+'/'+p.total+' cuotas · liquidado'; }
+      else { sub=p.pagadas+'/'+p.total+' cuotas · acaba '+fmtDay(p.end)+' · faltan '+p.diasFin+' días'; }
       h += '<button class="row row-plazo" data-row data-type="plazos" data-id="'+p.id+'">'
-        + '<span class="row-mark" style="background:'+(done?"var(--faint)":"var(--debt)")+'"></span>'
-        + '<span class="row-main"><span class="row-title">'+esc(p.name)+(done?' <span class="pill">Pagado</span>':'')+'</span>'
-        + '<span class="prog"><span class="prog-fill" style="width:'+(pct*100)+'%;background:'+(done?"var(--income)":"var(--debt)")+'"></span></span>'
-        + '<span class="row-sub">'+(p.pagadas||0)+'/'+p.total+' cuotas'+(!done&&p.end?(" · acaba "+monthLabel(p.end)):"")+'</span></span>'
-        + '<span class="row-right"><span class="row-amount">'+(done?"—":eur(p.cuota))+'</span>'
-        + '<span class="row-rsub">'+(done?"completado":("quedan "+eurShort(p.restante)))+'</span></span>'
+        + '<span class="row-mark" style="background:'+color+'"></span>'
+        + '<span class="row-main"><span class="row-title">'+esc(p.name)+' '+pill+'</span>'
+        + '<span class="prog"><span class="prog-fill" style="width:'+(pct*100)+'%;background:'+(p.done?"var(--income)":"var(--debt)")+'"></span></span>'
+        + '<span class="row-sub">'+sub+'</span></span>'
+        + '<span class="row-right"><span class="row-amount">'+(p.done?"—":eur(p.cuota))+'</span>'
+        + '<span class="row-rsub">'+(p.done?"completado":("quedan "+eurShort(p.restante)))+'</span></span>'
         + '<span class="row-chev">'+ic("chev")+'</span></button>';
     });
     return h;
@@ -368,13 +411,13 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
           +segBtn("anual","Anual",item&&item.freq==="anual")+'</div>')
        +field("Día de cobro (opcional)",'<input class="input" id="f-day" inputmode="numeric" value="'+(item&&item.day?item.day:"")+'" placeholder="ej. 4">');
     } else if(type==="plazos"){
+      var iniVal = item&&item.inicio ? item.inicio : toISO(new Date());
       body =
         field("Concepto",'<input class="input" id="f-name" value="'+(item?esc(item.name):"")+'" placeholder="iPhone, sofá, portátil…">')
        +field("Cuota mensual (€)",'<input class="input" id="f-cuota" inputmode="decimal" value="'+(item?item.cuota:"")+'" placeholder="45,00">')
-       +'<div class="field-pair">'
-         +field("Nº de cuotas",'<input class="input" id="f-total" inputmode="numeric" value="'+(item?item.total:"")+'" placeholder="24">')
-         +field("Ya pagadas",'<input class="input" id="f-pagadas" inputmode="numeric" value="'+(item?item.pagadas:"0")+'" placeholder="0">')
-       +'</div>'
+       +field("Nº de cuotas",'<input class="input" id="f-total" inputmode="numeric" value="'+(item?item.total:"")+'" placeholder="24">')
+       +field("Fecha del primer pago",'<input class="input" id="f-inicio" type="date" value="'+iniVal+'">')
+       +'<button class="seg-btn" id="f-postpone" type="button" style="flex:none;align-self:flex-start;display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);padding:9px 13px">'+ic("clock",15)+' Posponer un mes</button>'
        +'<div class="hint" id="f-hint" style="display:none"></div>';
     } else {
       body =
@@ -414,8 +457,13 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
       });
     }
     if(type==="plazos"){
-      ["f-cuota","f-total","f-pagadas"].forEach(function(id){
-        document.getElementById(id).addEventListener("input",updateHint);
+      ["f-cuota","f-total","f-inicio"].forEach(function(id){
+        var el=document.getElementById(id); if(el) el.addEventListener("input",updateHint);
+      });
+      var pp=document.getElementById("f-postpone");
+      if(pp) pp.addEventListener("click",function(){
+        var el=document.getElementById("f-inicio");
+        el.value=toISO(addMonths(parseISO(el.value),1)); updateHint();
       });
       updateHint();
     }
@@ -426,13 +474,19 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
     var hint=document.getElementById("f-hint"); if(!hint) return;
     var cuota=parseAmount(document.getElementById("f-cuota").value);
     var total=parseInt(document.getElementById("f-total").value)||0;
-    var pag=parseInt(document.getElementById("f-pagadas").value)||0;
-    if(total>0 && cuota>0){
-      var rem=Math.max(0,total-pag);
-      var txt='Quedan <b>'+rem+'</b> cuotas · <b>'+eur(rem*cuota)+'</b>';
-      if(rem>0) txt+=' · acaba ~'+monthLabel(addMonths(new Date(),rem-1));
-      hint.innerHTML=txt; hint.style.display="block";
-    } else { hint.style.display="none"; }
+    var iniEl=document.getElementById("f-inicio");
+    if(!iniEl||!iniEl.value||total<=0||cuota<=0){ hint.style.display="none"; return; }
+    var ini=parseISO(iniEl.value), hoy=startOfDay(new Date());
+    var pagadas=0; for(var j=0;j<total;j++){ if(addMonths(ini,j)<=hoy) pagadas++; else break; }
+    var rem=Math.max(0,total-pagadas), fin=addMonths(ini,total-1), txt;
+    if(ini>hoy){
+      txt='Empieza el <b>'+fmtDay(ini)+'</b> (en '+daysBetween(hoy,ini)+' días) · 0/'+total+' cuotas';
+    } else if(rem<=0){
+      txt='Pagado · '+total+'/'+total+' cuotas';
+    } else {
+      txt='Llevas <b>'+pagadas+'/'+total+'</b> · quedan <b>'+rem+'</b> ('+eur(rem*cuota)+') · acaba el <b>'+fmtDay(fin)+'</b>, faltan <b>'+daysBetween(hoy,fin)+'</b> días';
+    }
+    hint.innerHTML=txt; hint.style.display="block";
   }
 
   function showErr(msg){
@@ -455,11 +509,11 @@ button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-
       var pname=document.getElementById("f-name").value.trim();
       var cuota=parseAmount(document.getElementById("f-cuota").value);
       var total=parseInt(document.getElementById("f-total").value)||0;
-      var pagadas=parseInt(document.getElementById("f-pagadas").value)||0;
+      var inicio=document.getElementById("f-inicio").value || toISO(new Date());
       if(!pname) return showErr("Pon un concepto.");
       if(cuota<=0) return showErr("La cuota debe ser mayor que 0.");
       if(total<=0) return showErr("Indica el número de cuotas.");
-      upsert("plazos",{id:id,name:pname,cuota:cuota,total:total,pagadas:Math.min(total,Math.max(0,pagadas))});
+      upsert("plazos",{id:id,name:pname,cuota:cuota,total:total,inicio:inicio});
     } else {
       var label=document.getElementById("f-label").value.trim();
       var iamount=parseAmount(document.getElementById("f-amount").value);
