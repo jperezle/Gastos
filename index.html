@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Cuentas claras</title>
+<meta name="description" content="Controla tus suscripciones y pagos a plazos." />
+<meta name="robots" content="noindex, nofollow" />
+<!-- Modo app a pantalla completa en iOS -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Cuentas claras" />
+<meta name="theme-color" content="#E7E8ED" />
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACU0lEQVR42u3dMUrEQBSA4U3Yyt5CEWw8hbVHELT2IsvewUMoeA69gq21vbVFIEwhEwRnXl78vioQcHX5ecnEZHc4u7jawU9GbwHiQByIA3EgDsSBOBAH4kAcIA7EgTgQB+JAHIgDcSAOxAHiQByIA3EgDsSBOBAH4kAcIA7EgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOEhiv/5f8fn+a96+ezrp9rrHy+t5+/Dx2u11T4+38/bn4SXwnR/W/E1NZRal1omUWZRaJ1JmUYpKZExXRn1XuzLqu9qVUd/lnAMnpL+ZDY2Gx+JsaDQ8FmdDyPAwORAH4mD7cSwuVhutZhcXq41Ws4uL1ZDVrMlBwjgqs6HpRbDKbGh6EawyG6Iugg3r/y57l8+jJIgDhxXEgTgQB+JAHCAOxIE4EAfiQByIg8TCnnhr+uzJ+9tN/7/o8eG80U+O+sf9fmNZbNJ0h0f/REZl5Epkm5NDFulGiBNSouMwNjIeX0Zl6MNhhfXFYWzkHR4mB+JAHIgDcSAOxIE4EAfiQBwgDsRBhjh6fsTbv9LhZkGTg9A4DI+MY6Pf5NBHujIcVqjp99zKNDzcNZhiZsRMDseXLGXsQp6VNULWn8XEZ5/jhBRxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOEAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOxAHiQBz8iW8TJ3VH8riK4wAAAABJRU5ErkJggg==" />
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACU0lEQVR42u3dMUrEQBSA4U3Yyt5CEWw8hbVHELT2IsvewUMoeA69gq21vbVFIEwhEwRnXl78vioQcHX5ecnEZHc4u7jawU9GbwHiQByIA3EgDsSBOBAH4kAcIA7EgTgQB+JAHIgDcSAOxAHiQByIA3EgDsSBOBAH4kAcIA7EgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOEhiv/5f8fn+a96+ezrp9rrHy+t5+/Dx2u11T4+38/bn4SXwnR/W/E1NZRal1omUWZRaJ1JmUYpKZExXRn1XuzLqu9qVUd/lnAMnpL+ZDY2Gx+JsaDQ8FmdDyPAwORAH4mD7cSwuVhutZhcXq41Ws4uL1ZDVrMlBwjgqs6HpRbDKbGh6EawyG6Iugg3r/y57l8+jJIgDhxXEgTgQB+JAHCAOxIE4EAfiQByIg8TCnnhr+uzJ+9tN/7/o8eG80U+O+sf9fmNZbNJ0h0f/REZl5Epkm5NDFulGiBNSouMwNjIeX0Zl6MNhhfXFYWzkHR4mB+JAHIgDcSAOxIE4EAfiQBwgDsRBhjh6fsTbv9LhZkGTg9A4DI+MY6Pf5NBHujIcVqjp99zKNDzcNZhiZsRMDseXLGXsQp6VNULWn8XEZ5/jhBRxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOEAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOxAHiQBz8iW8TJ3VH8riK4wAAAABJRU5ErkJggg==" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --canvas:#E7E8ED; --card:#FCFCFE; --ink:#15171C; --muted:#6A6F79; --faint:#A2A8B2;
+  --line:#E4E6EC; --income:#15795B; --subs:#C2741A; --debt:#9A3B5E; --over:#C0392B; --btn:#191C24;
+}
+html,body{background:var(--canvas);}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink); min-height:100vh; display:flex; justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+.frame{
+  width:100%; max-width:460px; background:var(--canvas);
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+
+.head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.wordmark{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;letter-spacing:-.02em;}
+.tagline{font-size:12px;color:var(--muted);margin-top:1px;}
+.ghost{background:transparent;border:none;color:var(--faint);width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;}
+.ghost:hover{background:#0000000a;color:var(--muted);}
+
+.demo{display:flex;align-items:center;gap:7px;font-size:12px;color:#8a6a2a;background:#F6EDDB;border:1px solid #ECDCB8;padding:8px 11px;border-radius:11px;margin-bottom:14px;}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px 16px;box-shadow:0 1px 2px #0000000a,0 8px 24px -16px #00000022;}
+.hero-label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
+.hero-num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(2.5rem,12vw,3.3rem);line-height:1.02;letter-spacing:-.03em;margin:5px 0 2px;}
+.hero-sub{font-size:13px;color:var(--muted);}
+.pct{font-weight:600;color:var(--ink);margin-left:4px;}
+
+.bar{display:flex;height:13px;border-radius:7px;overflow:hidden;background:#EDEEF2;margin:15px 0 11px;}
+.bar-seg{height:100%;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.bar-free{background:repeating-linear-gradient(135deg,#D7EAE2 0 6px,#CFE6DC 6px 12px);}
+
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;font-size:12px;color:var(--muted);}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px;}
+
+.free-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px solid var(--line);}
+.free-row span{font-size:13px;color:var(--muted);}
+.free-row strong{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;letter-spacing:-.02em;}
+
+.respiro{background:linear-gradient(180deg,#F0F7F3,#FCFCFE);border:1px solid #DDEBE3;border-radius:18px;padding:14px 16px;margin-top:13px;}
+.respiro-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--income);margin-bottom:9px;}
+.respiro-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--ink);padding:4px 0;}
+.respiro-row b{font-weight:600;}
+.respiro-gain{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--income);font-weight:600;white-space:nowrap;}
+.respiro-foot{font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid #E2EDE7;}
+
+.tabs{display:flex;gap:6px;margin:18px 0 12px;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:1px solid transparent;border-radius:12px;padding:9px 4px;color:var(--muted);cursor:pointer;transition:.15s;}
+.tab .tab-label{font-size:11.5px;font-weight:500;}
+.tab-n{font-size:10px;background:#DDDFE6;color:var(--muted);min-width:17px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:0 4px;}
+.tab.is-active{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 1px 2px #0000000a;}
+.tab.is-active .tab-n{background:var(--ink);color:#fff;}
+
+.listhead{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 2px 9px;}
+.add{display:flex;align-items:center;gap:3px;background:var(--ink);color:#fff;border:none;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;}
+.add:active{transform:scale(.97);}
+
+.row{width:100%;display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px 13px 14px;margin-bottom:8px;cursor:pointer;text-align:left;transition:.12s;font-family:inherit;color:inherit;}
+.row:hover{border-color:#D2D5DD;}
+.row:active{transform:scale(.992);}
+.row-mark{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.row-plazo .row-mark{align-self:flex-start;margin-top:4px;}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.row-title{font-size:15px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;}
+.row-sub{font-size:12px;color:var(--muted);}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0;}
+.row-amount{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;letter-spacing:-.01em;}
+.row-rsub{font-size:11px;color:var(--faint);}
+.row-chev{color:#C4C8D0;flex-shrink:0;margin-left:-3px;}
+
+.prog{display:block;height:5px;background:#EDEEF2;border-radius:3px;overflow:hidden;margin:5px 0 3px;}
+.prog-fill{display:block;height:100%;border-radius:3px;transition:width .5s ease;}
+.pill{font-size:10px;font-weight:600;background:#DAEFE6;color:var(--income);padding:1px 7px;border-radius:7px;}
+
+.total-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#1A1D2508;border-radius:12px;margin-top:3px;}
+.total-row span{font-size:13px;color:var(--muted);}
+.total-row strong{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;font-size:17px;font-weight:700;}
+
+.empty{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:1.5px dashed #CDD0D8;border-radius:14px;padding:18px 16px;color:var(--muted);font-size:13px;cursor:pointer;text-align:left;line-height:1.35;font-family:inherit;}
+.empty:hover{border-color:var(--ink);color:var(--ink);}
+.empty svg{flex-shrink:0;}
+
+.footnote{text-align:center;font-size:11px;color:var(--faint);margin-top:18px;}
+
+.overlay{position:fixed;inset:0;background:#15171C66;backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .2s ease;}
+.sheet{width:100%;max-width:460px;background:var(--canvas);border-radius:24px 24px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:rise .28s cubic-bezier(.16,1,.3,1);}
+@keyframes fade{from{opacity:0;}}
+@keyframes rise{from{transform:translateY(100%);}}
+.grab{width:38px;height:4px;background:#CDD0D8;border-radius:3px;margin:6px auto 12px;}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sheet-head h2{font-size:17px;font-weight:700;letter-spacing:-.01em;}
+
+.fields{display:flex;flex-direction:column;gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:12px;font-weight:600;color:var(--muted);}
+.field-pair{display:flex;gap:11px;}
+.field-pair .field{flex:1;}
+.input{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;color:var(--ink);font-family:inherit;outline:none;transition:.15s;}
+.input:focus{border-color:var(--ink);background:#fff;}
+.input::placeholder{color:#B4B9C2;}
+
+.seg{display:flex;gap:5px;background:#DEE0E6;padding:4px;border-radius:12px;}
+.seg-btn{flex:1;background:transparent;border:none;border-radius:9px;padding:9px 4px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s;}
+.seg-btn.is-on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #00000014;}
+
+.hint{font-size:12.5px;color:var(--muted);background:#EFD9E133;border:1px solid #EFD9E1;padding:10px 12px;border-radius:11px;}
+.hint b{color:var(--debt);font-weight:600;}
+.err{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--over);font-weight:500;}
+
+.sheet-actions{display:flex;gap:10px;margin-top:20px;}
+.save{flex:1;background:var(--ink);color:#fff;border:none;border-radius:13px;padding:15px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.save:active{transform:scale(.99);}
+.del{display:flex;align-items:center;gap:6px;background:transparent;border:1.5px solid #E7CDD3;color:var(--over);border-radius:13px;padding:15px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+
+button:focus-visible,.input:focus-visible{outline:2px solid var(--debt);outline-offset:2px;}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="frame" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "cuentas-claras:data:v1";
+  var FREQ = { mensual:{label:"Mensual",factor:1}, trimestral:{label:"Trimestral",factor:1/3}, anual:{label:"Anual",factor:1/12} };
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function eur(n){ return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(isFinite(n)?n:0); }
+  function eurShort(n){ return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(isFinite(n)?n:0); }
+  function monthLabel(d){ return new Intl.DateTimeFormat("es-ES",{month:"short",year:"numeric"}).format(d).replace(".",""); }
+  function parseAmount(s){ if(typeof s==="number") return s; var n=parseFloat(String(s).replace(/\s/g,"").replace(",",".")); return isFinite(n)?n:0; }
+  function addMonths(date,n){ var d=new Date(date); d.setMonth(d.getMonth()+n); return d; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+    return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":c==='"'?"&quot;":"&#39;"; }); }
+
+  var DEMO = {
+    income:[{id:uid(),label:"Nómina",amount:1800}],
+    subs:[
+      {id:uid(),name:"Netflix",amount:13.99,freq:"mensual",day:4},
+      {id:uid(),name:"Spotify",amount:11.99,freq:"mensual",day:15},
+      {id:uid(),name:"Gimnasio",amount:34.99,freq:"mensual",day:1},
+      {id:uid(),name:"iCloud+",amount:2.99,freq:"mensual",day:20},
+      {id:uid(),name:"Amazon Prime",amount:49.90,freq:"anual",day:0}
+    ],
+    plazos:[
+      {id:uid(),name:"iPhone 16",cuota:45,total:24,pagadas:8},
+      {id:uid(),name:"Sofá",cuota:38.5,total:12,pagadas:9},
+      {id:uid(),name:"PC / Gráfica",cuota:60,total:18,pagadas:3}
+    ],
+    seeded:true
+  };
+
+  function load(){
+    try{ var raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+    return JSON.parse(JSON.stringify(DEMO));
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+  }
+
+  var data = load();
+  var tab = "subs";
+
+  // ---------- iconos ----------
+  function ic(name,sz){
+    sz = sz||16;
+    var p = {
+      plus:'<path d="M12 5v14M5 12h14"/>',
+      x:'<path d="M6 6l12 12M18 6L6 18"/>',
+      chev:'<path d="M9 6l6 6-6 6"/>',
+      trash:'<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
+      repeat:'<path d="M4 9l3-3 3 3M7 6v7a3 3 0 0 0 3 3h7M20 15l-3 3-3-3M17 18v-7a3 3 0 0 0-3-3H7"/>',
+      card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+      wallet:'<path d="M3 7h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h3M3 7l13-3v3"/>'
+    };
+    return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||'')+'</svg>';
+  }
+  function sparkle(sz){ sz=sz||15; return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="currentColor"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.2z"/></svg>'; }
+  function alertIc(){ return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.2"/></svg>'; }
+
+  // ---------- cálculos ----------
+  function calc(){
+    var ingresos = data.income.reduce(function(s,i){return s+(i.amount||0);},0);
+    var subsMes = data.subs.reduce(function(s,x){return s+(x.amount||0)*((FREQ[x.freq]||FREQ.mensual).factor);},0);
+    var plazos = data.plazos.map(function(p){
+      var rem = Math.max(0,(p.total||0)-(p.pagadas||0));
+      var end = rem>0 ? addMonths(new Date(), rem-1) : null;
+      var o = {}; for(var k in p) o[k]=p[k];
+      o.rem=rem; o.restante=rem*(p.cuota||0); o.end=end; return o;
+    });
+    var plazosMes = plazos.filter(function(p){return p.rem>0;}).reduce(function(s,p){return s+(p.cuota||0);},0);
+    var comprometido = subsMes+plazosMes;
+    var libre = ingresos-comprometido;
+    var pct = ingresos>0 ? comprometido/ingresos : 0;
+    var over = comprometido>ingresos;
+    var respiros = plazos.filter(function(p){return p.rem>0;}).sort(function(a,b){return a.rem-b.rem;}).slice(0,2);
+    var deudaTotal = plazos.filter(function(p){return p.rem>0;}).reduce(function(s,p){return s+p.restante;},0);
+    return {ingresos:ingresos,subsMes:subsMes,plazosMes:plazosMes,comprometido:comprometido,libre:libre,pct:pct,over:over,respiros:respiros,deudaTotal:deudaTotal,plazos:plazos};
+  }
+
+  // ---------- render ----------
+  function render(){
+    var c = calc();
+    var h = "";
+
+    h += '<header class="head"><div><div class="wordmark">cuentas claras</div><div class="tagline">lo que ya tienes apartado cada mes</div></div>'
+      + '<button class="ghost" data-reset aria-label="Vaciar todo">'+ic("trash")+'</button></header>';
+
+    if(data.seeded){
+      h += '<div class="demo">'+sparkle(14)+'<span>Datos de ejemplo. Edítalos o bórralos y mete los tuyos.</span></div>';
+    }
+
+    // hero
+    var base = c.over ? c.comprometido : Math.max(c.ingresos,c.comprometido,1);
+    var wSubs=(c.subsMes/base)*100, wDebt=(c.plazosMes/base)*100, wFree=c.over?0:(Math.max(0,c.libre)/base)*100;
+    h += '<section class="hero">'
+      + '<div class="hero-label">Comprometido este mes</div>'
+      + '<div class="hero-num" style="color:'+(c.over?"var(--over)":"var(--ink)")+'">'+eur(c.comprometido)+'</div>'
+      + '<div class="hero-sub">de '+eur(c.ingresos)+' de ingresos'+(c.ingresos>0?'<span class="pct">· '+Math.round(c.pct*100)+'%</span>':'')+'</div>'
+      + '<div class="bar">'
+        + '<div class="bar-seg" style="width:'+wSubs+'%;background:var(--subs)"></div>'
+        + '<div class="bar-seg" style="width:'+wDebt+'%;background:var(--debt)"></div>'
+        + '<div class="bar-seg bar-free" style="width:'+wFree+'%"></div>'
+      + '</div>'
+      + '<div class="legend"><span class="dot" style="background:var(--subs)"></span>Suscripciones '+eur(c.subsMes)
+        + '<span class="dot" style="background:var(--debt)"></span>Plazos '+eur(c.plazosMes)+'</div>'
+      + '<div class="free-row"><span>'+(c.over?"Te pasas por":"Te queda libre")+'</span>'
+        + '<strong style="color:'+(c.over?"var(--over)":"var(--income)")+'">'+eur(Math.abs(c.libre))+'</strong></div>'
+      + '</section>';
+
+    // respiro
+    if(c.respiros.length){
+      h += '<section class="respiro"><div class="respiro-head">'+sparkle(15)+' Próximo respiro</div>';
+      c.respiros.forEach(function(p){
+        h += '<div class="respiro-row"><span>En <b>'+monthLabel(p.end)+'</b> terminas <b>'+esc(p.name)+'</b></span>'
+          + '<span class="respiro-gain">+'+eurShort(p.cuota)+'/mes</span></div>';
+      });
+      h += '<div class="respiro-foot">Deuda pendiente en plazos: <b>'+eur(c.deudaTotal)+'</b></div></section>';
+    }
+
+    // tabs
+    h += '<nav class="tabs">'
+      + tabBtn("subs","repeat","Suscripciones",data.subs.length)
+      + tabBtn("plazos","card","Plazos",data.plazos.length)
+      + tabBtn("income","wallet","Ingresos",data.income.length)
+      + '</nav><main>';
+
+    if(tab==="subs") h += renderSubs();
+    else if(tab==="plazos") h += renderPlazos(c);
+    else h += renderIncome(c);
+
+    h += '</main><div class="footnote">Tus datos se guardan solo en este dispositivo.</div>';
+
+    document.getElementById("app").innerHTML = h;
+  }
+
+  function tabBtn(id,icon,label,n){
+    var on = tab===id;
+    return '<button class="tab'+(on?" is-active":"")+'" data-tab="'+id+'">'+ic(icon,15)
+      +'<span class="tab-label">'+label+'</span><span class="tab-n">'+n+'</span></button>';
+  }
+
+  function listHead(label){
+    return '<div class="listhead"><span>'+label+'</span><button class="add" data-add>'+ic("plus")+' Añadir</button></div>';
+  }
+  function emptyBox(text){
+    return '<button class="empty" data-add>'+ic("plus",18)+'<span>'+text+'</span></button>';
+  }
+  function field(label,inner){
+    return '<label class="field"><span class="field-label">'+label+'</span>'+inner+'</label>';
+  }
+  function segBtn(value,label,on){
+    return '<button class="seg-btn'+(on?" is-on":"")+'" data-freq="'+value+'">'+label+'</button>';
+  }
+
+  function renderSubs(){
+    var h = listHead("Suscripciones");
+    if(!data.subs.length) return h + emptyBox("Sin suscripciones. Añade Netflix, el gimnasio, el móvil…");
+    var list = data.subs.slice().sort(function(a,b){
+      return b.amount*(FREQ[b.freq]||FREQ.mensual).factor - a.amount*(FREQ[a.freq]||FREQ.mensual).factor;
+    });
+    list.forEach(function(s){
+      var f = FREQ[s.freq]||FREQ.mensual;
+      var rsub = s.freq!=="mensual" ? eur(s.amount*f.factor)+"/mes" : "";
+      h += '<button class="row" data-row data-type="subs" data-id="'+s.id+'">'
+        + '<span class="row-mark" style="background:var(--subs)"></span>'
+        + '<span class="row-main"><span class="row-title">'+esc(s.name)+'</span>'
+        + '<span class="row-sub">'+f.label+(s.day?(" · día "+s.day):"")+'</span></span>'
+        + '<span class="row-right"><span class="row-amount">'+eur(s.amount)+'</span>'
+        + (rsub?'<span class="row-rsub">'+rsub+'</span>':'')+'</span>'
+        + '<span class="row-chev">'+ic("chev")+'</span></button>';
+    });
+    return h;
+  }
+
+  function renderPlazos(c){
+    var h = listHead("Pagos a plazos");
+    if(!data.plazos.length) return h + emptyBox("Sin financiaciones. Añade el móvil, muebles, electrónica…");
+    var list = c.plazos.slice().sort(function(a,b){ return (b.rem>0)-(a.rem>0) || a.rem-b.rem; });
+    list.forEach(function(p){
+      var pct = p.total ? Math.min(1,(p.pagadas||0)/p.total) : 0;
+      var done = p.rem<=0;
+      h += '<button class="row row-plazo" data-row data-type="plazos" data-id="'+p.id+'">'
+        + '<span class="row-mark" style="background:'+(done?"var(--faint)":"var(--debt)")+'"></span>'
+        + '<span class="row-main"><span class="row-title">'+esc(p.name)+(done?' <span class="pill">Pagado</span>':'')+'</span>'
+        + '<span class="prog"><span class="prog-fill" style="width:'+(pct*100)+'%;background:'+(done?"var(--income)":"var(--debt)")+'"></span></span>'
+        + '<span class="row-sub">'+(p.pagadas||0)+'/'+p.total+' cuotas'+(!done&&p.end?(" · acaba "+monthLabel(p.end)):"")+'</span></span>'
+        + '<span class="row-right"><span class="row-amount">'+(done?"—":eur(p.cuota))+'</span>'
+        + '<span class="row-rsub">'+(done?"completado":("quedan "+eurShort(p.restante)))+'</span></span>'
+        + '<span class="row-chev">'+ic("chev")+'</span></button>';
+    });
+    return h;
+  }
+
+  function renderIncome(c){
+    var h = listHead("Ingresos mensuales");
+    if(!data.income.length) return h + emptyBox("Añade tu nómina u otros ingresos para ver cuánto te queda libre.");
+    data.income.forEach(function(i){
+      h += '<button class="row" data-row data-type="income" data-id="'+i.id+'">'
+        + '<span class="row-mark" style="background:var(--income)"></span>'
+        + '<span class="row-main"><span class="row-title">'+esc(i.label)+'</span><span class="row-sub">al mes</span></span>'
+        + '<span class="row-right"><span class="row-amount">'+eur(i.amount)+'</span></span>'
+        + '<span class="row-chev">'+ic("chev")+'</span></button>';
+    });
+    h += '<div class="total-row"><span>Total ingresos</span><strong>'+eur(c.ingresos)+'</strong></div>';
+    return h;
+  }
+
+  // ---------- editor ----------
+  function findItem(type,id){ return data[type].filter(function(x){return x.id===id;})[0]; }
+
+  function openEditor(type,item){
+    var isNew=!item;
+    var titles={subs:"suscripción",plazos:"pago a plazos",income:"ingreso"};
+    var body="";
+
+    if(type==="subs"){
+      body =
+        field("Nombre",'<input class="input" id="f-name" value="'+(item?esc(item.name):"")+'" placeholder="Netflix, gimnasio…">')
+       +field("Importe (€)",'<input class="input" id="f-amount" inputmode="decimal" value="'+(item?item.amount:"")+'" placeholder="13,99">')
+       +field("Frecuencia",'<div class="seg" id="f-freq">'
+          +segBtn("mensual","Mensual",!item||item.freq==="mensual")
+          +segBtn("trimestral","Trimestral",item&&item.freq==="trimestral")
+          +segBtn("anual","Anual",item&&item.freq==="anual")+'</div>')
+       +field("Día de cobro (opcional)",'<input class="input" id="f-day" inputmode="numeric" value="'+(item&&item.day?item.day:"")+'" placeholder="ej. 4">');
+    } else if(type==="plazos"){
+      body =
+        field("Concepto",'<input class="input" id="f-name" value="'+(item?esc(item.name):"")+'" placeholder="iPhone, sofá, portátil…">')
+       +field("Cuota mensual (€)",'<input class="input" id="f-cuota" inputmode="decimal" value="'+(item?item.cuota:"")+'" placeholder="45,00">')
+       +'<div class="field-pair">'
+         +field("Nº de cuotas",'<input class="input" id="f-total" inputmode="numeric" value="'+(item?item.total:"")+'" placeholder="24">')
+         +field("Ya pagadas",'<input class="input" id="f-pagadas" inputmode="numeric" value="'+(item?item.pagadas:"0")+'" placeholder="0">')
+       +'</div>'
+       +'<div class="hint" id="f-hint" style="display:none"></div>';
+    } else {
+      body =
+        field("Nombre",'<input class="input" id="f-label" value="'+(item?esc(item.label):"")+'" placeholder="Nómina, freelance…">')
+       +field("Importe mensual (€)",'<input class="input" id="f-amount" inputmode="decimal" value="'+(item?item.amount:"")+'" placeholder="1800">');
+    }
+
+    var html = '<div class="overlay" id="overlay"><div class="sheet" id="sheet">'
+      + '<div class="grab"></div>'
+      + '<div class="sheet-head"><h2>'+(isNew?"Nueva ":"Editar ")+titles[type]+'</h2>'
+      + '<button class="ghost" id="ed-close" aria-label="Cerrar">'+ic("x",18)+'</button></div>'
+      + '<div class="fields">'+body+'<div class="err" id="f-err" style="display:none"></div></div>'
+      + '<div class="sheet-actions">'
+      + (isNew?'':'<button class="del" id="ed-del">'+ic("trash")+' Eliminar</button>')
+      + '<button class="save" id="ed-save">'+(isNew?"Añadir":"Guardar")+'</button>'
+      + '</div></div></div>';
+
+    var wrap=document.createElement("div");
+    wrap.innerHTML=html;
+    document.body.appendChild(wrap.firstChild);
+
+    var overlay=document.getElementById("overlay");
+    overlay.addEventListener("click",function(e){ if(e.target===overlay) closeEditor(); });
+    document.getElementById("ed-close").addEventListener("click",closeEditor);
+    document.getElementById("ed-save").addEventListener("click",function(){ submit(type,item); });
+    if(!isNew) document.getElementById("ed-del").addEventListener("click",function(){
+      data[type]=data[type].filter(function(x){return x.id!==item.id;});
+      data.seeded=false; save(); closeEditor(); render();
+    });
+
+    if(type==="subs"){
+      var seg=document.getElementById("f-freq");
+      seg.addEventListener("click",function(e){
+        var b=e.target.closest(".seg-btn"); if(!b) return;
+        seg.querySelectorAll(".seg-btn").forEach(function(x){x.classList.remove("is-on");});
+        b.classList.add("is-on");
+      });
+    }
+    if(type==="plazos"){
+      ["f-cuota","f-total","f-pagadas"].forEach(function(id){
+        document.getElementById(id).addEventListener("input",updateHint);
+      });
+      updateHint();
+    }
+    var first=document.querySelector("#sheet .input"); if(first) first.focus();
+  }
+
+  function updateHint(){
+    var hint=document.getElementById("f-hint"); if(!hint) return;
+    var cuota=parseAmount(document.getElementById("f-cuota").value);
+    var total=parseInt(document.getElementById("f-total").value)||0;
+    var pag=parseInt(document.getElementById("f-pagadas").value)||0;
+    if(total>0 && cuota>0){
+      var rem=Math.max(0,total-pag);
+      var txt='Quedan <b>'+rem+'</b> cuotas · <b>'+eur(rem*cuota)+'</b>';
+      if(rem>0) txt+=' · acaba ~'+monthLabel(addMonths(new Date(),rem-1));
+      hint.innerHTML=txt; hint.style.display="block";
+    } else { hint.style.display="none"; }
+  }
+
+  function showErr(msg){
+    var e=document.getElementById("f-err");
+    e.innerHTML=alertIc()+' '+msg; e.style.display="flex";
+  }
+
+  function submit(type,item){
+    var id = item?item.id:uid();
+    if(type==="subs"){
+      var name=document.getElementById("f-name").value.trim();
+      var amount=parseAmount(document.getElementById("f-amount").value);
+      var freqEl=document.querySelector("#f-freq .is-on");
+      var freq=freqEl?freqEl.getAttribute("data-freq"):"mensual";
+      var dayRaw=document.getElementById("f-day").value;
+      if(!name) return showErr("Pon un nombre.");
+      if(amount<=0) return showErr("El importe debe ser mayor que 0.");
+      upsert("subs",{id:id,name:name,amount:amount,freq:freq,day:dayRaw?Math.min(31,Math.max(1,parseInt(dayRaw)||0)):0});
+    } else if(type==="plazos"){
+      var pname=document.getElementById("f-name").value.trim();
+      var cuota=parseAmount(document.getElementById("f-cuota").value);
+      var total=parseInt(document.getElementById("f-total").value)||0;
+      var pagadas=parseInt(document.getElementById("f-pagadas").value)||0;
+      if(!pname) return showErr("Pon un concepto.");
+      if(cuota<=0) return showErr("La cuota debe ser mayor que 0.");
+      if(total<=0) return showErr("Indica el número de cuotas.");
+      upsert("plazos",{id:id,name:pname,cuota:cuota,total:total,pagadas:Math.min(total,Math.max(0,pagadas))});
+    } else {
+      var label=document.getElementById("f-label").value.trim();
+      var iamount=parseAmount(document.getElementById("f-amount").value);
+      if(!label) return showErr("Pon un nombre.");
+      if(iamount<=0) return showErr("El importe debe ser mayor que 0.");
+      upsert("income",{id:id,label:label,amount:iamount});
+    }
+  }
+
+  function upsert(type,obj){
+    var exists=data[type].some(function(x){return x.id===obj.id;});
+    data[type]= exists ? data[type].map(function(x){return x.id===obj.id?obj:x;}) : data[type].concat([obj]);
+    data.seeded=false; save(); closeEditor(); render();
+  }
+
+  function closeEditor(){
+    var o=document.getElementById("overlay"); if(o) o.remove();
+  }
+
+  // ---------- eventos globales ----------
+  document.getElementById("app").addEventListener("click",function(e){
+    var t;
+    if((t=e.target.closest("[data-tab]"))){ tab=t.getAttribute("data-tab"); render(); return; }
+    if(e.target.closest("[data-reset]")){
+      if(confirm("¿Vaciar todos los datos y empezar de cero?")){
+        data={income:[],subs:[],plazos:[],seeded:false}; save(); render();
+      }
+      return;
+    }
+    if((t=e.target.closest("[data-row]"))){
+      var type=t.getAttribute("data-type"), id=t.getAttribute("data-id");
+      openEditor(type, findItem(type,id)); return;
+    }
+    if((t=e.target.closest("[data-add]"))){
+      openEditor(tab, null); return;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
